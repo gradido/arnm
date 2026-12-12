@@ -729,7 +729,7 @@ static_assert(
 );
 
 arnm_result arnm_uuid_from_string_with_known_size(
-    uint8_t *uuid, const char *uuid_string, size_t size
+    uint8_t *uuid, const char *uuid_string, uint32_t size
 ) {
   if (!uuid || !uuid_string) { return ARNM_ERROR_NULL_POINTER; }
   if (size != ARNM_UUID_STRING_LENGTH) { return ARNM_ERROR_INVALID_PARAM; }

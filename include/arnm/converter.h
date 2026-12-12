@@ -467,7 +467,7 @@ arnm_result arnm_base64_binary_size(const char *base64, uint32_t length, uint32_
  * @whisper Thirty-six characters, counted by the one who holds them
  */
 arnm_result arnm_uuid_from_string_with_known_size(
-    uint8_t *uuid, const char *uuid_string, size_t size
+    uint8_t *uuid, const char *uuid_string, uint32_t size
 );
 
 /**
@@ -497,8 +497,10 @@ arnm_result arnm_uuid_from_string_with_known_size(
  * @whisper Thirty-six characters fold back into sixteen bytes
  */
 static inline arnm_result arnm_uuid_from_string(uint8_t *uuid, const char *uuid_string) {
-  if (!uuid_string) { return ARNM_ERROR_NULL_POINTER; }
-  return arnm_uuid_from_string_with_known_size(uuid, uuid_string, strlen(uuid_string));
+  if (!uuid || !uuid_string) { return ARNM_ERROR_NULL_POINTER; }
+  // measured as size_t and compared before narrowing, so a longer string cannot wrap onto 36
+  if (strlen(uuid_string) != ARNM_UUID_STRING_LENGTH) { return ARNM_ERROR_INVALID_PARAM; }
+  return arnm_uuid_from_string_with_known_size(uuid, uuid_string, ARNM_UUID_STRING_LENGTH);
 }
 
 /**

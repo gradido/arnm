@@ -502,7 +502,7 @@ TEST(UuidTest, TheSizedCallRefusesLikeTheMeasuredOne) {
       ARNM_ERROR_NULL_POINTER
   );
 
-  for (size_t size : {size_t{0}, size_t{35}, size_t{37}}) {
+  for (uint32_t size : {0u, 35u, 37u}) {
     memset(guarded, 0xCD, sizeof(guarded));
     EXPECT_EQ(arnm_uuid_from_string_with_known_size(guarded, valid, size), ARNM_ERROR_INVALID_PARAM)
         << size;
@@ -517,7 +517,7 @@ TEST(UuidTest, TheSizedCallRefusesLikeTheMeasuredOne) {
   with_nul[30] = '\0';
   memset(guarded, 0xCD, sizeof(guarded));
   EXPECT_EQ(
-      arnm_uuid_from_string_with_known_size(guarded, with_nul, sizeof(with_nul)),
+      arnm_uuid_from_string_with_known_size(guarded, with_nul, ARNM_UUID_STRING_LENGTH),
       ARNM_ERROR_DECODE_FAILED
   );
   for (unsigned char byte : guarded) { EXPECT_EQ(byte, 0); }

@@ -34,7 +34,9 @@ again.
   read and no terminator is looked for, so a uuid a database driver hands over as pointer and
   length decodes where it lies instead of being copied out to put a NUL behind it. The codes and
   what happens to the output on each of them are those of `arnm_uuid_from_string()`, which is
-  now that call over `strlen()`, inline in the header. Both decode the 32 digits through the sized hex call, so the
+  now that call over `strlen()`, inline in the header. The size is a `uint32_t` like every
+  size here; the inline compares the `strlen()` it measures with 36 before narrowing it, so a
+  longer string cannot wrap onto a length that passes. Both decode the 32 digits through the sized hex call, so the
   scratch copy of them no longer carries a terminator either.
 
 ## 0.8.3 -- 2026-09-19
