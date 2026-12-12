@@ -445,11 +445,40 @@ arnm_result arnm_base64_binary_size(const char *base64, uint32_t length, uint32_
 #define ARNM_UUID_STRING_LENGTH 36
 
 /**
+ * @brief Parse the canonical 8-4-4-4-12 form into 16 bytes, over a length the caller already has.
+ *
+ * @ref arnm_uuid_from_string() for characters that are not a C string -- a column a database
+ * driver handed over as pointer and length, a slice of a larger buffer. Exactly @p size
+ * characters are read and no terminator is looked for, so the uuid does not have to be copied
+ * out just to put a NUL behind it. A NUL among them is a character like any other: where a
+ * separator or a hex digit belongs, it makes the string undecodable.
+ *
+ * @param[out] uuid        Expected to be @ref ARNM_UUID_BINARY_SIZE bytes. Set to all zeros
+ *                         on ARNM_ERROR_DECODE_FAILED; a wrong @p size leaves it as the caller
+ *                         had it -- the same as @ref arnm_uuid_from_string().
+ * @param[in]  uuid_string Characters to read; not NULL. No terminator is required.
+ * @param[in]  size        Characters in @p uuid_string: @ref ARNM_UUID_STRING_LENGTH.
+ * @retval ARNM_SUCCESS             16 bytes written.
+ * @retval ARNM_ERROR_NULL_POINTER  @p uuid or @p uuid_string is NULL.
+ * @retval ARNM_ERROR_INVALID_PARAM @p size is not 36. Refused before anything is written.
+ * @retval ARNM_ERROR_DECODE_FAILED A separator is missing or misplaced, or a character where
+ *                                     a hex digit belongs is not one. @p uuid is zeroed.
+ * @note Not constant time; see the warning on this group.
+ * @whisper Thirty-six characters, counted by the one who holds them
+ */
+arnm_result arnm_uuid_from_string_with_known_size(
+    uint8_t *uuid, const char *uuid_string, size_t size
+);
+
+/**
  * @brief Parse the canonical 8-4-4-4-12 form into 16 bytes.
  *
  * The layout is fixed, so nothing has to be discovered while reading: each byte is picked up
  * from the position the format assigns it, and the verdict settles once at the end rather than
  * at every digit.
+ *
+ * @ref arnm_uuid_from_string_with_known_size() over the length `strlen()` reports, for a caller
+ * holding a plain C string. Everything that call promises holds here.
  *
  * @param[out] uuid        Expected to be @ref ARNM_UUID_BINARY_SIZE bytes. Set to all zeros
  *                         on ARNM_ERROR_DECODE_FAILED, so a caller that overlooks the result
@@ -467,7 +496,10 @@ arnm_result arnm_base64_binary_size(const char *base64, uint32_t length, uint32_
  * @note Not constant time; see the warning on this group.
  * @whisper Thirty-six characters fold back into sixteen bytes
  */
-arnm_result arnm_uuid_from_string(uint8_t *uuid, const char *uuid_string);
+static inline arnm_result arnm_uuid_from_string(uint8_t *uuid, const char *uuid_string) {
+  if (!uuid_string) { return ARNM_ERROR_NULL_POINTER; }
+  return arnm_uuid_from_string_with_known_size(uuid, uuid_string, strlen(uuid_string));
+}
 
 /**
  * @brief Write 16 bytes as the canonical 8-4-4-4-12 form.

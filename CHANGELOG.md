@@ -19,6 +19,24 @@ next build.
 Entries before 0.4.0 were reconstructed from the git history after the fact, so they summarise
 what the commits show rather than what was noted at the time.
 
+## 0.8.4 -- 2026-12-12
+
+API only added, so by the rule above this is a patch. One symbol leaves the library itself:
+`arnm_uuid_from_string()` is now a `static inline` in `arnm/converter.h`, as
+`arnm_binary_from_hex()` is. Source built against 0.8.3 compiles and behaves as before; only a
+binary that links `arnm_uuid_from_string` from a prebuilt arnm without its header has to be built
+again.
+
+### Added
+
+- **`arnm_uuid_from_string_with_known_size()`: a uuid read over a length the caller already has.**
+  The pair to `arnm_binary_from_hex_with_known_hex_size()`: exactly the 36 characters given are
+  read and no terminator is looked for, so a uuid a database driver hands over as pointer and
+  length decodes where it lies instead of being copied out to put a NUL behind it. The codes and
+  what happens to the output on each of them are those of `arnm_uuid_from_string()`, which is
+  now that call over `strlen()`, inline in the header. Both decode the 32 digits through the sized hex call, so the
+  scratch copy of them no longer carries a terminator either.
+
 ## 0.8.3 -- 2026-09-19
 
 New headers and functions only. Nothing that existed changes what it does: code built against
