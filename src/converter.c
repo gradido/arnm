@@ -728,24 +728,25 @@ static_assert(
     ARNM_UUID_STRING_LENGTH == 36, "the 8-4-4-4-12 form is 36 characters, terminator aside"
 );
 
-arnm_result arnm_uuid_from_string(uint8_t *uuid, const char *uuid_string) {
+arnm_result arnm_uuid_from_string_with_known_size(
+    uint8_t *uuid, const char *uuid_string, uint32_t size
+) {
   if (!uuid || !uuid_string) { return ARNM_ERROR_NULL_POINTER; }
-  if (strlen(uuid_string) != ARNM_UUID_STRING_LENGTH) { return ARNM_ERROR_INVALID_PARAM; }
+  if (size != ARNM_UUID_STRING_LENGTH) { return ARNM_ERROR_INVALID_PARAM; }
   if (uuid_string[8] != '-' || uuid_string[13] != '-' || uuid_string[18] != '-' ||
       uuid_string[23] != '-') {
     memset(uuid, 0, ARNM_UUID_BINARY_SIZE);
     return ARNM_ERROR_DECODE_FAILED;
   }
-  char hex[ARNM_UUID_BINARY_SIZE * 2u + 1u];
+  // the sized hex call: the 32 digits need no terminator, and none is measured for
+  char hex[ARNM_UUID_BINARY_SIZE * 2u];
   memcpy(hex, uuid_string, 8u);
   memcpy(hex + 8, uuid_string + 9, 4u);
   memcpy(hex + 12, uuid_string + 14, 4u);
   memcpy(hex + 16, uuid_string + 19, 4u);
   memcpy(hex + 20, uuid_string + 24, 12u);
-  hex[ARNM_UUID_BINARY_SIZE * 2u] = '\0';
-  return arnm_binary_from_hex(uuid, hex);
+  return arnm_binary_from_hex_with_known_hex_size(uuid, hex, sizeof(hex));
 }
-
 void arnm_uuid_to_string(char *result_buffer, const uint8_t uuid[ARNM_UUID_BINARY_SIZE]) {
   char hex[ARNM_UUID_BINARY_SIZE * 2u + 1u];
   (void)arnm_binary_to_hex(hex, uuid, ARNM_UUID_BINARY_SIZE);

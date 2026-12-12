@@ -470,6 +470,59 @@ TEST(UuidTest, SeparatorsMustSitWhereTheFormatSaysAndNeverOverrun) {
   }
 }
 
+// promise: the sized call reads exactly 36 characters and nothing behind them -- no terminator is
+// needed, so a uuid in the middle of a buffer decodes where it lies.
+TEST(UuidTest, TheSizedCallReadsAUuidWithoutATerminator) {
+  const uint8_t original[ARNM_UUID_BINARY_SIZE] = {0x48, 0x06, 0x6a, 0x47, 0xa0, 0x2f, 0x45, 0x96,
+                                                   0x88, 0x3c, 0x30, 0x2c, 0x2b, 0x1a, 0xa1, 0xe1};
+  // what follows the uuid is the next column of a row, not a NUL
+  const char row[] = {'4', '8', '0', '6', '6', 'a', '4', '7', '-', 'a', '0', '2', 'f', '-',
+                      '4', '5', '9', '6', '-', '8', '8', '3', 'C', '-', '3', '0', '2', 'c',
+                      '2', 'b', '1', 'a', 'a', '1', 'e', '1', 'X', 'Y', 'Z', '9'};
+
+  uint8_t decoded[ARNM_UUID_BINARY_SIZE];
+  EXPECT_EQ(
+      arnm_uuid_from_string_with_known_size(decoded, row, ARNM_UUID_STRING_LENGTH), ARNM_SUCCESS
+  );
+  EXPECT_EQ(memcmp(original, decoded, sizeof(original)), 0);
+}
+
+// promise: the sized call refuses what the measured one refuses, with the same codes and the same
+// rule about the buffer: a wrong size leaves it alone, an undecodable string clears it.
+TEST(UuidTest, TheSizedCallRefusesLikeTheMeasuredOne) {
+  const char *const valid = "48066a47-a02f-4596-883c-302c2b1aa1e1";
+  uint8_t guarded[ARNM_UUID_BINARY_SIZE];
+
+  EXPECT_EQ(
+      arnm_uuid_from_string_with_known_size(nullptr, valid, ARNM_UUID_STRING_LENGTH),
+      ARNM_ERROR_NULL_POINTER
+  );
+  EXPECT_EQ(
+      arnm_uuid_from_string_with_known_size(guarded, nullptr, ARNM_UUID_STRING_LENGTH),
+      ARNM_ERROR_NULL_POINTER
+  );
+
+  for (uint32_t size : {0u, 35u, 37u}) {
+    memset(guarded, 0xCD, sizeof(guarded));
+    EXPECT_EQ(arnm_uuid_from_string_with_known_size(guarded, valid, size), ARNM_ERROR_INVALID_PARAM)
+        << size;
+    for (unsigned char byte : guarded) {
+      EXPECT_EQ(byte, 0xCD) << size << ": touched a buffer it had refused";
+    }
+  }
+
+  // a NUL inside the 36 characters is no early end but a character that is not a hex digit
+  char with_nul[ARNM_UUID_STRING_LENGTH];
+  memcpy(with_nul, valid, sizeof(with_nul));
+  with_nul[30] = '\0';
+  memset(guarded, 0xCD, sizeof(guarded));
+  EXPECT_EQ(
+      arnm_uuid_from_string_with_known_size(guarded, with_nul, ARNM_UUID_STRING_LENGTH),
+      ARNM_ERROR_DECODE_FAILED
+  );
+  for (unsigned char byte : guarded) { EXPECT_EQ(byte, 0); }
+}
+
 // promise: every byte value survives the round trip, at every one of the 16 positions, in both
 // digit cases -- the lookup tables both directions use are indexed by the data itself, so a
 // wrong entry would show up only for the values that reach it.
