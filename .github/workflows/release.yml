@@ -40,9 +40,16 @@ jobs:
           # Only the tree that was tested gets released. If main moved on meanwhile, the run of
           # the newer merge releases both. A push with this token starts no further workflow.
           if ! git push --atomic origin HEAD:refs/heads/main "refs/tags/v$version"; then
-            git fetch origin main
-            [ "$(git rev-parse FETCH_HEAD)" != "$GITHUB_SHA" ] || exit 1
-            echo "::notice::main has moved on, the newer merge releases this one too"
-            exit 0
+            # A rerun finds its own tag, sitting right on the merge: only publishing may be missing.
+            if git fetch --depth=2 origin "refs/tags/v$version" &&
+              [ "$(git rev-parse FETCH_HEAD^)" = "$GITHUB_SHA" ]; then
+              echo "v$version is already pushed"
+            else
+              git fetch origin main
+              [ "$(git rev-parse FETCH_HEAD)" != "$GITHUB_SHA" ] || exit 1
+              echo "::notice::main has moved on, the newer merge releases this one too"
+              exit 0
+            fi
           fi
-          gh release create "v$version" --verify-tag --title "v$version" --notes-file "$notes"
+          gh release view "v$version" >/dev/null 2>&1 ||
+            gh release create "v$version" --verify-tag --title "v$version" --notes-file "$notes"
