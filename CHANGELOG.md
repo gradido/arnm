@@ -25,6 +25,16 @@ rather than leaving it to be found at the next build.
 Entries before 0.4.0 were reconstructed from the git history after the fact, so they summarise
 what the commits show rather than what was noted at the time.
 
+## Unreleased
+
+Nothing in the library changes.
+
+### Fixed
+
+- **A release that failed halfway can be rerun.** When commit and tag were pushed but creating the
+  GitHub release failed, a rerun reported success and published nothing. It now publishes the
+  version that is already tagged.
+
 ## 0.8.6 -- 2027-01-01
 
 - Add CI and automatic releases
