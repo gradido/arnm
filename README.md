@@ -407,7 +407,7 @@ signed to string          snprintf   58.2 ns      arnm  13.8 ns
 ## Using it from another zig project
 
 ```bash
-zig fetch --save git+https://github.com/gradido/arnm#v0.8.6
+zig fetch --save git+https://github.com/gradido/arnm#v0.8.7
 ```
 
 ```zig

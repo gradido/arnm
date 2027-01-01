@@ -25,7 +25,7 @@ rather than leaving it to be found at the next build.
 Entries before 0.4.0 were reconstructed from the git history after the fact, so they summarise
 what the commits show rather than what was noted at the time.
 
-## Unreleased
+## 0.8.7 -- 2027-01-01
 
 Nothing in the library changes.
 
