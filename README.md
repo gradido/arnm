@@ -372,8 +372,10 @@ binding usually wants), `-Dsanitize=undefined_behavior` or `-Dsanitize=thread`, 
 `-DsingleOutputDir=true` to drop the artifacts without the `bin/` and `lib/` split.
 
 Targets verified to build: `x86_64-linux-gnu`, `x86_64-linux-musl`, `x86_64-windows-gnu`,
-`x86_64-macos`, `aarch64-macos`. The `-msvc` ABI targets need the MSVC SDK headers present on
-the machine — zig does not ship them, so that combination is untested here.
+`x86_64-macos`, `aarch64-macos`, and with 4 byte pointers `x86-linux-musl` and
+`wasm32-emscripten` (which needs the Emscripten headers). The `-msvc` ABI targets need the MSVC
+SDK headers present on the machine — zig does not ship them, so that combination is untested
+here.
 
 Naming a target also side-steps an incomplete host toolchain: without `-Dtarget` zig compiles
 against the system headers in `/usr/include`, with one it uses the headers it ships itself. If
@@ -405,7 +407,7 @@ signed to string          snprintf   58.2 ns      arnm  13.8 ns
 ## Using it from another zig project
 
 ```bash
-zig fetch --save git+https://github.com/gradido/arnm#v0.8.4
+zig fetch --save git+https://github.com/gradido/arnm#v0.8.5
 ```
 
 ```zig

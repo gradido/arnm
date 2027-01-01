@@ -104,9 +104,12 @@ typedef enum arnm_roaring_kind {
   ARNM_ROARING_BITMAP = 1 /**< @ref ARNM_ROARING_BITMAP_WORDS words of bits. */
 } arnm_roaring_kind;
 
-/** @brief One container: the values of one key. 16 bytes. */
+/** @brief One container: the values of one key. 16 bytes, whatever the size of a pointer. */
 typedef struct arnm_roaring_container {
-  uint8_t *data;        /**< uint16_t[] for an array, uint64_t[1024] for a bitmap. */
+  union {
+    uint8_t *data;      /**< uint16_t[] for an array, uint64_t[1024] for a bitmap. */
+    uint64_t data_room; /**< Never read. Keeps an entry a power of two with 4 byte pointers. */
+  };
   uint32_t cardinality; /**< Values held, 1 to 65536. */
   uint16_t key;         /**< The upper 16 bits every value here shares. */
   uint8_t block_log2;   /**< The block @c data lies in is 2^block_log2 bytes. */
@@ -114,7 +117,7 @@ typedef struct arnm_roaring_container {
 } arnm_roaring_container;
 
 /**
- * @brief A set. Zeroed is empty. 24 bytes.
+ * @brief A set. Zeroed is empty. 24 bytes, 20 with 4 byte pointers.
  *
  * Two forms, told apart by @c count: with containers it is above 0 and @c containers is the
  * directory; sparse it is 0 and @c values is the sorted array (NULL while empty). The fields are

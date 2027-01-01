@@ -4,6 +4,8 @@
 #include "arnm/result.h"
 #include "memory_intern.h"
 #include "memory_limit.h"
+#include <algorithm>
+#include <cstdint>
 #include <cstdlib>
 #include <cstring>
 #include <gtest/gtest.h>
@@ -1287,9 +1289,11 @@ TEST(TestMemoryLimit, IsInEffectForThisBinary) {
   ASSERT_EQ(getrlimit(RLIMIT_AS, &limit), 0);
   ASSERT_NE(limit.rlim_cur, RLIM_INFINITY) << "address space is uncapped";
 
-  // and it actually bites: far more than any test legitimately needs
-  void *huge = malloc(static_cast<size_t>(64) * 1024 * 1024 * 1024);
-  EXPECT_EQ(huge, nullptr) << "a 64 GB request went through";
+  // and it actually bites: far more than any test legitimately needs -- 64 GB, or half the
+  // address space where a size_t cannot say 64 GB
+  const uint64_t wanted = std::min<uint64_t>(uint64_t{64} << 30, SIZE_MAX / 2);
+  void *huge = malloc(static_cast<size_t>(wanted));
+  EXPECT_EQ(huge, nullptr) << "a request of " << wanted << " bytes went through";
   free(huge);
 }
 #endif

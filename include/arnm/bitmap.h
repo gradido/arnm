@@ -38,15 +38,10 @@ extern "C" {
  * they support, 32 bit ones included, lowering it to a helper call where the hardware has no
  * single instruction.
  *
- * That case is refused at compile time rather than at run time. A scan that answers an index
- * has no spare value to report a missing implementation with, and a build that quietly dropped
- * the function would fail at the call site with nothing said about why. The line below says it
- * once, in the place that knows.
+ * There the two words are scanned one after the other, the one that decides the answer first;
+ * `_BitScanForward` and `_BitScanReverse` answer 0 for an empty word, which is what the second
+ * pass is taken on.
  */
-#if defined(_MSC_VER) && !defined(_WIN64)
-#error                                                                                             \
-    "arnm_ctzll and arnm_clzll need a 64 bit scan; _BitScanForward64 and _BitScanReverse64 are x64/ARM64 only. Build for x64/ARM64, or add a 32 bit fallback here (two _BitScanForward passes, low word then high)."
-#endif
 
 /**
  * @brief The position of the lowest set bit of a 32 bit mask.
@@ -92,8 +87,7 @@ static inline int arnm_clz(unsigned int bitmap) {
 /**
  * @brief The position of the lowest set bit of a 64 bit mask.
  *
- * As @ref arnm_ctz(), one word wider. A target without a 64 bit scan never reaches this: the
- * `#error` above stops the build instead.
+ * As @ref arnm_ctz(), one word wider.
  *
  * @param[in] bitmap Mask to scan; must have at least one bit set.
  * @return The index of the lowest set bit, 0 to 63. Undefined where @p bitmap is 0.
@@ -102,8 +96,14 @@ static inline int arnm_clz(unsigned int bitmap) {
 static inline int arnm_ctzll(unsigned long long bitmap) {
 #if defined(_MSC_VER)
   unsigned long index;
+#if defined(_WIN64)
   _BitScanForward64(&index, (unsigned __int64)bitmap);
   return (int)index;
+#else
+  if (_BitScanForward(&index, (unsigned long)bitmap)) { return (int)index; }
+  _BitScanForward(&index, (unsigned long)(bitmap >> 32));
+  return 32 + (int)index;
+#endif
 #else
   return __builtin_ctzll(bitmap);
 #endif
@@ -121,8 +121,14 @@ static inline int arnm_ctzll(unsigned long long bitmap) {
 static inline int arnm_clzll(unsigned long long bitmap) {
 #if defined(_MSC_VER)
   unsigned long index;
+#if defined(_WIN64)
   _BitScanReverse64(&index, (unsigned __int64)bitmap);
   return 63 - (int)index;
+#else
+  if (_BitScanReverse(&index, (unsigned long)(bitmap >> 32))) { return 31 - (int)index; }
+  _BitScanReverse(&index, (unsigned long)bitmap);
+  return 63 - (int)index;
+#endif
 #else
   return __builtin_clzll(bitmap);
 #endif

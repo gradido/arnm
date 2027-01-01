@@ -51,19 +51,29 @@ typedef struct arnm_multi_arena {
  * A single arena carries its block and the index into it; a chain carries only a pointer to
  * its @ref arnm_multi_arena. They share storage, so nothing but @c allocation_type says which
  * one is present.
+ *
+ * The outer union lays the fields over the public handle itself. With 8 byte pointers they fill
+ * its 32 bytes on their own; with 4 byte pointers they end after 20, and the handle keeps the
+ * size and the alignment both views have to agree on.
  */
 typedef struct arnm_intern {
   union {
+    arnm handle; /**< Never read. Present for its size and alignment alone. */
     struct {
-      uint8_t *data;       /**< Base of the arena (owned or external), 8 byte aligned. */
-      uint32_t last_index; /**< Next free offset from @p data. */
-      uint32_t capacity;   /**< Bytes available in the arena, rounded up to 8. */
-      uint32_t out_of_memory_capacity; /**< Accumulated overflow since last reset, saturating. */
-    };
-    arnm_multi_arena *multi_arena;
-  };
+      union {
+        struct {
+          uint8_t *data;       /**< Base of the arena (owned or external), 8 byte aligned. */
+          uint32_t last_index; /**< Next free offset from @p data. */
+          uint32_t capacity;   /**< Bytes available in the arena, rounded up to 8. */
+          uint32_t
+              out_of_memory_capacity; /**< Accumulated overflow since last reset, saturating. */
+        };
+        arnm_multi_arena *multi_arena;
+      };
 
-  uint8_t allocation_type; /**< arnm_alloc_type, one byte is enough. */
+      uint8_t allocation_type; /**< arnm_alloc_type, one byte is enough. */
+    };
+  };
 } arnm_intern;
 
 static_assert(sizeof(arnm) == sizeof(arnm_intern), "arnm and arnm_intern need to be the same size");

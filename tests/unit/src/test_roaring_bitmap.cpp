@@ -14,7 +14,7 @@ TEST(RoaringBitmap, EmptyIsZeroed) {
   arnm_roaring_init(&set);
   arnm_roaring_bitmap zero{};
   EXPECT_EQ(std::memcmp(&set, &zero, sizeof(set)), 0);
-  EXPECT_EQ(sizeof(arnm_roaring_bitmap), 24u);
+  EXPECT_EQ(sizeof(arnm_roaring_bitmap), 16u + sizeof(void *));
   EXPECT_EQ(sizeof(arnm_roaring_container), 16u);
 
   uint32_t out = 7;

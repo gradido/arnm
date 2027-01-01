@@ -20,10 +20,11 @@ set(gtest_force_shared_crt ON CACHE BOOL "" FORCE)
 FetchContent_MakeAvailable(googletest)
 
 FILE(GLOB TEST_SOURCES "unit/src/test_*.cpp")
+FILE(GLOB TEST_HEADERS "unit/src/*.h")
 
 foreach(test_source ${TEST_SOURCES})
   get_filename_component(test_name ${test_source} NAME_WE)
-  add_executable(${test_name} ${test_source})
+  add_executable(${test_name} ${test_source} ${TEST_HEADERS})
   target_link_libraries(${test_name} PRIVATE arnm GTest::gtest GTest::gtest_main)
   # memory_limit.h sits beside the sources and every test binary includes it; src/ is on the
   # path as well, for the private memory_intern.h the white box tests read the layout from

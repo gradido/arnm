@@ -638,7 +638,7 @@ TEST(KeyMap, RefusedKeyBucketWritesNoSlot) {
   // fits the table (48 of 64 slots) but needs a sixth bucket. The refusal has to come before the
   // slot is written -- a slot naming id 40 with no key behind it would send the next probe for
   // that key into a bucket that does not exist.
-  SmallArena exact(64u * 8u + 5u * 8u + 5u * 8u * 32u);
+  SmallArena exact(64u * 8u + ARNM_ALIGN8(5u * sizeof(void *)) + 5u * 8u * 32u);
   arnm_key_map map;
   ASSERT_EQ(arnm_key_map_init(&map, 32, 3, &exact.arena), ARNM_SUCCESS);
   ASSERT_EQ(arnm_key_map_reserve(&map, 40), ARNM_SUCCESS);
