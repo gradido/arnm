@@ -6,15 +6,21 @@ The library was called hostmem until 0.5.0, which renamed every symbol. Entries 
 version name the symbols as they were spelled at the time, so the record still matches the
 tags -- read a `hostmem_` there as today's `arnm_`.
 
-The version lives in `build.zig.zon`; `Doxyfile` carries it a second time for the generated
-documentation. Until 1.0 the minor number moves when a release takes something away or changes
-what a call already did -- when code built against the release before would go wrong rather than
-simply stop compiling. The patch number carries everything else: fixes, API that is only added,
-and a parameter appended to a setup call where passing nothing gives the old behaviour back.
-While this library has a handful of consumers, a compile error that every call site answers with
-`NULL` is not worth a minor; a call that quietly does something else always is. Either way, a
-release that costs its callers an edit names it here rather than leaving it to be found at the
-next build.
+A pull request writes its entries under a heading `## Unreleased` above the newest version and
+leaves the version itself alone. The merge into `main` turns that heading into the next version,
+tags it and publishes the release. The heading says which number moves: `## Unreleased` is a
+patch, `## Unreleased -- minor` and `## Unreleased -- major` are the other two. Without the
+section the merge is released as a patch, with the title of the pull request as its only entry.
+
+The version lives in `build.zig.zon`; `Doxyfile` and the `zig fetch` line in `README.md` repeat
+it, and `.github/release.sh` keeps the three together. Until 1.0 the minor number moves when a
+release takes something away or changes what a call already did -- when code built against the
+release before would go wrong rather than simply stop compiling. The patch number carries
+everything else: fixes, API that is only added, and a parameter appended to a setup call where
+passing nothing gives the old behaviour back. While this library has a handful of consumers, a
+compile error that every call site answers with `NULL` is not worth a minor; a call that quietly
+does something else always is. Either way, a release that costs its callers an edit names it here
+rather than leaving it to be found at the next build.
 
 Entries before 0.4.0 were reconstructed from the git history after the fact, so they summarise
 what the commits show rather than what was noted at the time.

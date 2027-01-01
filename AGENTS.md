@@ -441,6 +441,9 @@ git show
 
 Leave the working tree with the completed changes and report what was changed.
 
+Never edit the version by hand. Changelog entries go under `## Unreleased` at the top of
+`CHANGELOG.md`; that heading also picks patch, minor or major -- see the introduction there.
+
 Keep diffs focused. Avoid drive-by formatting, unrelated renames and speculative refactoring.
 
 Format files that are actually touched; a repository-wide formatting change belongs in its own change.

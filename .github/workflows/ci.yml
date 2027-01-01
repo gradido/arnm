@@ -1,0 +1,81 @@
+name: CI
+
+# main is absent from push: release.yml calls this file there, before it tags anything.
+on:
+  push:
+    branches-ignore: [main]
+  pull_request:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  zig:
+    # a branch in this repository already ran on push; only a fork needs the pull_request run
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.fork
+    name: zig ${{ matrix.target }} ${{ matrix.sanitize }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        # Every binary runs on the machine it was built for. The target is named so that zig
+        # uses the headers it ships instead of whatever the runner image has installed.
+        include:
+          - { os: ubuntu-24.04, target: x86_64-linux-gnu }
+          - { os: ubuntu-24.04, target: x86_64-linux-gnu, sanitize: undefined_behavior }
+          - { os: ubuntu-24.04, target: x86-linux-musl }
+          - { os: ubuntu-24.04-arm, target: aarch64-linux-gnu }
+          - { os: windows-2025, target: x86_64-windows-gnu }
+          - { os: windows-11-arm, target: aarch64-windows-gnu }
+          - { os: macos-26-intel, target: x86_64-macos }
+          - { os: macos-26, target: aarch64-macos }
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: mlugg/setup-zig@d1434d08867e3ee9daa34448df10607b98908d29 # v2.2.1
+        with:
+          version: 0.15.1
+      - run: zig build -Dtests=true -Dbenchmarks=true -Dtarget=${{ matrix.target }} -Dsanitize=${{ matrix.sanitize || 'off' }}
+      - run: ./run_all.sh --tests
+
+  msvc:
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.fork
+    name: msvc ${{ matrix.arch }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: windows-2025, arch: x64 }
+          - { os: windows-2025, arch: Win32 }
+          - { os: windows-11-arm, arch: ARM64 }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: cmake -B build -A ${{ matrix.arch }} -DENABLE_TESTS=ON -DENABLE_BENCHMARKS=ON
+      - run: cmake --build build --config Release --parallel
+      - run: ctest --test-dir build -C Release --output-on-failure --parallel 4
+
+  lint:
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.fork
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # pinned: another clang-format version formats differently
+      - run: pipx install clang-format==22.1.0
+      - run: ./lint.sh
+      # lint.sh formats in place, so an unformatted file shows up as a diff
+      - run: git diff --exit-code
+      - run: .github/release.sh --check
+      - run: .github/release_test.sh

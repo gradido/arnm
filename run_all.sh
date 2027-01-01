@@ -137,7 +137,7 @@ for path in "${binaries[@]}"; do
   name="$(basename "$path")"
   printf '%-24s ' "$name"
   start="$(now_ms)"
-  "${runner[@]}" "$path" ${PASS_ARGS+"${PASS_ARGS[@]}"} >"$log" 2>&1
+  ${runner[@]+"${runner[@]}"} "$path" ${PASS_ARGS+"${PASS_ARGS[@]}"} >"$log" 2>&1
   status=$?
   elapsed=$(( $(now_ms) - start ))
 

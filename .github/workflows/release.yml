@@ -1,0 +1,48 @@
+name: Release
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  ci:
+    uses: ./.github/workflows/ci.yml
+
+  release:
+    needs: ci
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Write version and changelog, tag, publish
+        run: |
+          # The pull request title: a merge commit carries it in the body, a squash in the subject.
+          title=$(git log -1 --format=%s)
+          case "$title" in
+            "Merge pull request "*) title=$(git log -1 --format=%b | sed -n '/./{p;q;}') ;;
+          esac
+
+          notes="$RUNNER_TEMP/notes.md"
+          version=$(.github/release.sh "${title:-Maintenance}" "$notes")
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -am "release $version"
+          git tag "v$version"
+
+          # Only the tree that was tested gets released. If main moved on meanwhile, the run of
+          # the newer merge releases both. A push with this token starts no further workflow.
+          if ! git push --atomic origin HEAD:refs/heads/main "refs/tags/v$version"; then
+            git fetch origin main
+            [ "$(git rev-parse FETCH_HEAD)" != "$GITHUB_SHA" ] || exit 1
+            echo "::notice::main has moved on, the newer merge releases this one too"
+            exit 0
+          fi
+          gh release create "v$version" --verify-tag --title "v$version" --notes-file "$notes"
