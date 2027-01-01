@@ -25,6 +25,10 @@ rather than leaving it to be found at the next build.
 Entries before 0.4.0 were reconstructed from the git history after the fact, so they summarise
 what the commits show rather than what was noted at the time.
 
+## 0.8.6 -- 2027-01-01
+
+- Add CI and automatic releases
+
 ## 0.8.5 -- 2027-01-01
 
 Nothing in the API changes and nothing moves on a 64 bit target, so by the rule above this is a
