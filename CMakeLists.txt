@@ -98,14 +98,19 @@ endif()
 
 FILE(GLOB ARNM_SRC "src/*.c")
 FILE(GLOB ARNM_HEADERS "include/arnm/*.h")
+# never installed; listed only so that Visual Studio shows them in the project
+FILE(GLOB ARNM_PRIVATE_HEADERS "src/*.h")
 
 # yyjson is the parser behind arnm/json_reader.h. Its two files are copied into
 # third_party/yyjson/ rather than pulled in as a submodule -- see third_party/yyjson/README.md
 # for the version and the reason. It is compiled into libarnm itself, so a consumer links one
 # library and adds one include path -- mirrors build.zig, which does the same and leads here.
 set(YYJSON_SOURCE ${CMAKE_CURRENT_SOURCE_DIR}/third_party/yyjson/src/yyjson.c)
+set(YYJSON_HEADER ${CMAKE_CURRENT_SOURCE_DIR}/third_party/yyjson/src/yyjson.h)
 
-add_library(${PROJECT_NAME} STATIC ${ARNM_SRC} ${ARNM_HEADERS} ${YYJSON_SOURCE})
+add_library(${PROJECT_NAME} STATIC
+  ${ARNM_SRC} ${ARNM_PRIVATE_HEADERS} ${ARNM_HEADERS} ${YYJSON_SOURCE} ${YYJSON_HEADER}
+)
 
 # disable features we don't use
 add_compile_definitions(YYJSON_DISABLE_INCR_READER=1)
@@ -136,9 +141,12 @@ else()
 endif()
 
 if(MSVC)
-  source_group("src" FILES ${ARNM_SRC})
+  # off by default under the policy version above, and without it the FOLDER property that tests/
+  # and benchmarks/ set on their targets is ignored
+  set_property(GLOBAL PROPERTY USE_FOLDERS ON)
+  source_group("src" FILES ${ARNM_SRC} ${ARNM_PRIVATE_HEADERS})
   source_group("include" FILES ${ARNM_HEADERS})
-  source_group("third_party" FILES ${YYJSON_SOURCE})
+  source_group("third_party" FILES ${YYJSON_SOURCE} ${YYJSON_HEADER})
   # debug symbols for a parent project stepping into this one
   target_compile_options(${PROJECT_NAME} PRIVATE $<$<CONFIG:Debug>:/JMC>)
 endif()

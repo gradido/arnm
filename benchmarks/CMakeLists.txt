@@ -5,10 +5,11 @@
 # any of them. See AGENTS.md.
 
 FILE(GLOB BENCH_SOURCES "src/bench_*.c")
+FILE(GLOB BENCH_HEADERS "src/*.h")
 
 foreach(bench_source ${BENCH_SOURCES})
   get_filename_component(bench_name ${bench_source} NAME_WE)
-  add_executable(${bench_name} ${bench_source})
+  add_executable(${bench_name} ${bench_source} ${BENCH_HEADERS})
   target_link_libraries(${bench_name} PRIVATE arnm)
   # bench_report.h sits beside the sources and is shared by all of them
   target_include_directories(${bench_name} PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)

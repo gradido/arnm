@@ -19,6 +19,28 @@ next build.
 Entries before 0.4.0 were reconstructed from the git history after the fact, so they summarise
 what the commits show rather than what was noted at the time.
 
+## 0.8.5 -- 2027-01-01
+
+Nothing in the API changes and nothing moves on a 64 bit target, so by the rule above this is a
+patch.
+
+### Added
+
+- **32 bit targets.** arnm assumed 8 byte pointers in two places and refused to compile without
+  them: the layout behind an `arnm` handle came out at 20 bytes instead of 32, a roaring
+  container entry at 12 instead of 16. Both now keep their size whatever a pointer takes. Nothing
+  moves on 64 bit targets. The unit tests pass on `x86-linux-musl`; `wasm32-emscripten` builds
+  and runs in a browser.
+- **32 bit MSVC.** `arnm/bitmap.h` stopped a Win32 build with an `#error`, because
+  `_BitScanForward64` and `_BitScanReverse64` exist on x64 and ARM64 only. `arnm_ctzll()` and
+  `arnm_clzll()` now scan the two words one after the other there.
+
+### Fixed
+
+- **The CMake project lists every header.** The internal headers in `src/`, `yyjson.h` and the
+  headers the tests and benchmarks share were missing from the Visual Studio solution, and the
+  `tests` and `benchmarks` folders did not show. Nothing changes in what is built.
+
 ## 0.8.4 -- 2026-12-12
 
 API only added, so by the rule above this is a patch. One symbol leaves the library itself:
