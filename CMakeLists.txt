@@ -96,7 +96,8 @@ else()
   set(ARNM_WARNING_FLAGS -Wall -Wextra -Wconversion)
 endif()
 
-FILE(GLOB ARNM_SRC "src/*.c")
+# the internal headers beside the sources too, so an IDE lists them; only the .c are compiled
+FILE(GLOB ARNM_SRC "src/*.c" "src/*.h")
 FILE(GLOB ARNM_HEADERS "include/arnm/*.h")
 
 # yyjson is the parser behind arnm/json_reader.h. Its two files are copied into

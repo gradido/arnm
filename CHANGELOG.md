@@ -19,6 +19,13 @@ next build.
 Entries before 0.4.0 were reconstructed from the git history after the fact, so they summarise
 what the commits show rather than what was noted at the time.
 
+## Unreleased
+
+### Fixed
+- **The CMake project lists the internal headers in `src/`.** `memory_intern.h`,
+  `arena_free_list.h`, `json_memory.h` and `roaring_intern.h` were missing from the Visual
+  Studio solution, because the glob collected only `src/*.c`. Nothing changes in what is built.
+
 ## 0.8.4 -- 2026-12-12
 
 API only added, so by the rule above this is a patch. One symbol leaves the library itself:
