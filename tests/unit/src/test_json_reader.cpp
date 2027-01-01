@@ -173,7 +173,7 @@ TEST(JsonReader, CreateAndDestroyReturnEveryByte) {
 
 TEST(JsonReader, CreateAnswersNullWhenTheArenaHasNoRoom) {
   arnm arena{};
-  uint8_t storage[64];
+  alignas(8) uint8_t storage[64];
   ASSERT_EQ(arnm_init_arena_borrow(&arena, storage, sizeof(storage)), ARNM_SUCCESS);
   EXPECT_EQ(arnm_json_reader_create(&arena), nullptr)
       << "a reader needs more than this arena has, and nothing is left behind on that path";

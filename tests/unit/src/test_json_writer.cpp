@@ -1060,7 +1060,7 @@ TEST(JsonWriter, OpeningPastTheLastLevelIsRefused) {
 }
 
 TEST(JsonWriter, AnArenaWithNoRoomIsRecordedAsOutOfMemory) {
-  uint8_t storage[64] = {0};
+  alignas(8) uint8_t storage[64] = {0};
   arnm arena{};
   ASSERT_EQ(arnm_init_arena_borrow(&arena, storage, sizeof(storage)), ARNM_SUCCESS);
 
