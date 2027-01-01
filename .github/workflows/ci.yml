@@ -29,8 +29,9 @@ jobs:
           - { os: ubuntu-24.04-arm, target: aarch64-linux-gnu }
           - { os: windows-2025, target: x86_64-windows-gnu }
           - { os: windows-11-arm, target: aarch64-windows-gnu }
-          - { os: macos-26-intel, target: x86_64-macos }
-          - { os: macos-26, target: aarch64-macos }
+          # not macos-26: zig 0.15.1 cannot link or start its own build runner there
+          - { os: macos-15-intel, target: x86_64-macos }
+          - { os: macos-15, target: aarch64-macos }
     defaults:
       run:
         shell: bash
